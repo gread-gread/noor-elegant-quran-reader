@@ -4,6 +4,28 @@
 @tailwind utilities;
 @layer base {
   :root {
+    /* Light Mode - Clean Slate/Gold theme */
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --primary: 45 65% 52%;
+    --primary-foreground: 0 0% 100%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --border: 214.3 31.8% 91.4%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222 47% 11%;
+    --accent: 45 65% 95%;
+    --accent-foreground: 45 65% 20%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 45 65% 52%;
+    --radius: 0.75rem;
+  }
+  .dark {
+    /* Islamic Dark Mode - Deep Green/Gold theme */
     --background: 160 75% 6%;
     --foreground: 0 0% 98%;
     --primary: 45 65% 52%;
@@ -15,28 +37,33 @@
     --card-foreground: 0 0% 98%;
     --popover: 160 65% 8%;
     --popover-foreground: 0 0% 98%;
-    --radius: 0.75rem;
+    --secondary: 160 50% 12%;
+    --secondary-foreground: 0 0% 98%;
+    --accent: 45 65% 20%;
+    --accent-foreground: 45 65% 95%;
+    --input: 160 40% 15%;
+    --ring: 45 65% 52%;
   }
   body {
-    @apply bg-islamic-base text-foreground;
+    @apply bg-background text-foreground transition-colors duration-300;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
-  /* Custom scrollbar for better aesthetics */
+  /* Enhanced Scrollbar for both themes */
   ::-webkit-scrollbar {
-    width: 8px;
+    width: 10px;
   }
   ::-webkit-scrollbar-track {
-    @apply bg-islamic-base;
+    @apply bg-background;
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-islamic-gold/20 rounded-full hover:bg-islamic-gold/40 transition-colors;
+    @apply bg-primary/20 rounded-full hover:bg-primary/40 border-4 border-solid border-transparent bg-clip-padding transition-colors;
   }
 }
 @layer components {
   .quran-card {
-    @apply bg-islamic-surface border border-white/5 hover:border-islamic-gold/30 transition-all duration-300 rounded-xl p-5 cursor-pointer hover:shadow-lg hover:shadow-islamic-gold/5;
+    @apply bg-card text-card-foreground border border-border hover:border-primary/40 transition-all duration-300 rounded-xl p-5 cursor-pointer hover:shadow-lg hover:shadow-primary/5;
   }
   .ayah-text {
-    @apply font-arabic leading-[2.5] text-right;
+    @apply font-arabic leading-[3.8] text-right text-foreground;
   }
 }
