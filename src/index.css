@@ -37,6 +37,6 @@
     @apply bg-islamic-surface border border-white/5 hover:border-islamic-gold/30 transition-all duration-300 rounded-xl p-5 cursor-pointer hover:shadow-lg hover:shadow-islamic-gold/5;
   }
   .ayah-text {
-    @apply font-arabic leading-[2.5] text-right dir-rtl;
+    @apply font-arabic leading-[2.5] text-right;
   }
 }
