@@ -1,12 +1,38 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, RefreshCw, Home, ArrowUp } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RefreshCw, Home, ArrowUp, Milestone, BookMarked, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { fetchSurahWithTranslation } from '@/lib/alquran-api';
+import { fetchSurahWithTranslation, Ayah } from '@/lib/alquran-api';
 import { useQuranStore } from '@/store/useQuranStore';
 import { motion, AnimatePresence } from 'framer-motion';
+import { cn } from '@/lib/utils';
+function MetadataDivider({ label, value, icon: Icon }: { label: string; value: number | string; icon: any }) {
+  return (
+    <motion.div 
+      initial={{ opacity: 0, scale: 0.95 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true }}
+      className="metadata-divider my-16 py-8 flex flex-col items-center justify-center gap-3"
+    >
+      <div className="flex items-center gap-3 text-primary">
+        <Icon className="w-5 h-5" />
+        <span className="text-xs font-bold uppercase tracking-[0.3em]">{label}</span>
+      </div>
+      <div className="text-3xl font-display font-bold text-primary">{value}</div>
+      <div className="w-24 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent mt-2" />
+    </motion.div>
+  );
+}
+function SajdaIndicator() {
+  return (
+    <div className="sajda-badge inline-flex items-center gap-2 px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full text-[10px] font-bold uppercase tracking-wider mb-4">
+      <Sparkles className="w-3 h-3" />
+      Sajda (Prosternation)
+    </div>
+  );
+}
 export function SurahPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -19,15 +45,11 @@ export function SurahPage() {
     enabled: !!id,
   });
   useEffect(() => {
-    const handleScroll = () => {
-      setShowScrollTop(window.scrollY > 400);
-    };
+    const handleScroll = () => setShowScrollTop(window.scrollY > 400);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   const BISMILLAH = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
   if (isLoading) return (
     <AppLayout>
@@ -63,6 +85,8 @@ export function SurahPage() {
   );
   const nextSurah = Number(id) < 114 ? Number(id) + 1 : null;
   const prevSurah = Number(id) > 1 ? Number(id) - 1 : null;
+  let currentJuz = -1;
+  let currentPage = -1;
   return (
     <AppLayout>
       <motion.div
@@ -112,30 +136,40 @@ export function SurahPage() {
           )}
         </div>
         <div className="space-y-4">
-          <AnimatePresence mode="popLayout">
-            {surah.ayahs.map((ayah, index) => {
-              let displayText = ayah.text;
-              if (index === 0 && surah.number !== 1 && surah.number !== 9) {
-                if (displayText.startsWith(BISMILLAH)) {
-                  displayText = displayText.replace(BISMILLAH, "").trim();
-                }
+          {surah.ayahs.map((ayah, index) => {
+            const showJuzMarker = ayah.juz !== currentJuz;
+            const showPageMarker = ayah.page !== currentPage;
+            if (showJuzMarker) currentJuz = ayah.juz;
+            if (showPageMarker) currentPage = ayah.page;
+            let displayText = ayah.text;
+            if (index === 0 && surah.number !== 1 && surah.number !== 9) {
+              if (displayText.startsWith(BISMILLAH)) {
+                displayText = displayText.replace(BISMILLAH, "").trim();
               }
-              return (
+            }
+            return (
+              <React.Fragment key={ayah.number}>
+                {showJuzMarker && <MetadataDivider label="Début du Juz" value={ayah.juz} icon={Milestone} />}
+                {showPageMarker && <MetadataDivider label="Page" value={ayah.page} icon={BookMarked} />}
                 <motion.div
-                  key={ayah.number}
                   initial={{ opacity: 0 }}
                   whileInView={{ opacity: 1 }}
                   viewport={{ once: true, margin: "-50px" }}
                   transition={{ duration: 0.5 }}
-                  className={`group py-10 px-4 sm:px-8 md:px-10 border-b border-border/40 last:border-0 hover:bg-primary/[0.01] transition-all duration-300 rounded-3xl ${displayMode === 'arabic' ? 'text-center' : ''}`}
+                  className={cn(
+                    "group relative py-10 px-4 sm:px-8 md:px-10 border-b border-border/40 last:border-0 hover:bg-primary/[0.01] transition-all duration-300 rounded-3xl",
+                    displayMode === 'arabic' ? 'text-center' : ''
+                  )}
                 >
-                  <div className="flex flex-col space-y-10">
+                  <div className="flex flex-col space-y-6">
+                    {ayah.sajda && <SajdaIndicator />}
                     <div className={`flex items-start gap-4 sm:gap-8 ${displayMode === 'arabic' ? 'flex-col items-center' : 'flex-row justify-end'}`}>
                       {displayMode !== 'arabic' && (
                         <div className="flex flex-col items-center mt-2 shrink-0">
                           <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-primary/30 flex items-center justify-center text-[10px] sm:text-[12px] text-primary font-bold bg-primary/5 group-hover:bg-primary/10 transition-colors shadow-sm">
                             {ayah.numberInSurah}
                           </div>
+                          <span className="text-[9px] uppercase tracking-tighter text-muted-foreground/60 mt-2 font-bold">P.{ayah.page}</span>
                         </div>
                       )}
                       <p
@@ -166,9 +200,9 @@ export function SurahPage() {
                     </AnimatePresence>
                   </div>
                 </motion.div>
-              );
-            })}
-          </AnimatePresence>
+              </React.Fragment>
+            );
+          })}
         </div>
         <div className="mt-24 flex flex-col sm:flex-row justify-between gap-4 mb-20">
           {prevSurah && (

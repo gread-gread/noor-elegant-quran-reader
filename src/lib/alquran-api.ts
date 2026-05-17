@@ -7,10 +7,21 @@ export interface Surah {
   numberOfAyahs: number;
   revelationType: string;
 }
+export interface SajdaDetail {
+  id: number;
+  recommended: boolean;
+  obligatory: boolean;
+}
 export interface Ayah {
   number: number;
   text: string;
   numberInSurah: number;
+  juz: number;
+  manzil: number;
+  page: number;
+  ruku: number;
+  hizbQuarter: number;
+  sajda: boolean | SajdaDetail;
   translation?: string;
 }
 export interface SurahDetail extends Surah {
