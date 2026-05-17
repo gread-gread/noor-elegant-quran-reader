@@ -3,6 +3,9 @@
 @tailwind components;
 @tailwind utilities;
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   :root {
     /* Light Mode - Clean Slate/Gold theme */
     --background: 0 0% 100%;
@@ -26,26 +29,26 @@
   }
   .dark {
     /* Islamic Dark Mode - Deep Green/Gold theme */
-    --background: 160 75% 6%;
+    --background: 160 75% 4%;
     --foreground: 0 0% 98%;
     --primary: 45 65% 52%;
-    --primary-foreground: 160 75% 6%;
-    --muted: 160 60% 12%;
+    --primary-foreground: 160 75% 4%;
+    --muted: 160 60% 10%;
     --muted-foreground: 45 20% 70%;
-    --border: 160 40% 15%;
-    --card: 160 65% 9%;
+    --border: 160 40% 12%;
+    --card: 160 65% 7%;
     --card-foreground: 0 0% 98%;
-    --popover: 160 65% 8%;
+    --popover: 160 65% 6%;
     --popover-foreground: 0 0% 98%;
-    --secondary: 160 50% 12%;
+    --secondary: 160 50% 10%;
     --secondary-foreground: 0 0% 98%;
-    --accent: 45 65% 20%;
+    --accent: 45 65% 15%;
     --accent-foreground: 45 65% 95%;
-    --input: 160 40% 15%;
+    --input: 160 40% 12%;
     --ring: 45 65% 52%;
   }
   body {
-    @apply bg-background text-foreground transition-colors duration-300;
+    @apply bg-background text-foreground transition-colors duration-300 antialiased;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
   /* Enhanced Scrollbar for both themes */
@@ -56,14 +59,24 @@
     @apply bg-background;
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-primary/20 rounded-full hover:bg-primary/40 border-4 border-solid border-transparent bg-clip-padding transition-colors;
+    @apply bg-primary/30 rounded-full hover:bg-primary/50 border-[3px] border-solid border-background bg-clip-padding transition-colors;
   }
 }
 @layer components {
   .quran-card {
-    @apply bg-card text-card-foreground border border-border hover:border-primary/40 transition-all duration-300 rounded-xl p-5 cursor-pointer hover:shadow-lg hover:shadow-primary/5;
+    @apply bg-card text-card-foreground border border-border hover:border-primary/50 transition-all duration-300 rounded-2xl p-5 cursor-pointer hover:shadow-xl hover:shadow-primary/5;
   }
   .ayah-text {
-    @apply font-arabic leading-[3.8] text-right text-foreground;
+    @apply font-arabic text-right text-foreground leading-[2.8];
   }
+}
+/* Custom animation for reader entries */
+.reading-entry-enter {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.reading-entry-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 300ms, transform 300ms;
 }
