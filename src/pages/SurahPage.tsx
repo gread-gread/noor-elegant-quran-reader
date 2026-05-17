@@ -11,6 +11,7 @@ export function SurahPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const translationId = useQuranStore(s => s.translationId);
+  const displayMode = useQuranStore(s => s.displayMode);
   const { data: surah, isLoading, error, refetch } = useQuery({
     queryKey: ['surah', id, translationId],
     queryFn: () => fetchSurahWithTranslation(id!, translationId),
@@ -20,7 +21,7 @@ export function SurahPage() {
   if (isLoading) return (
     <AppLayout>
       <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-6">
-        <motion.div 
+        <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
           className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full"
@@ -53,7 +54,7 @@ export function SurahPage() {
   const prevSurah = Number(id) > 1 ? Number(id) - 1 : null;
   return (
     <AppLayout>
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         className="max-w-4xl mx-auto"
@@ -89,7 +90,7 @@ export function SurahPage() {
             <span>{surah.numberOfAyahs} Versets</span>
           </div>
           {surah.number !== 1 && surah.number !== 9 && (
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.3 }}
@@ -99,11 +100,9 @@ export function SurahPage() {
             </motion.div>
           )}
         </div>
-        <div className="space-y-6">
+        <div className="space-y-4">
           <AnimatePresence mode="popLayout">
             {surah.ayahs.map((ayah, index) => {
-              // Bismillah Deduplication: Strip bismillah from the start of the first ayah if it's there
-              // except for Al-Fatiha (1) where it is actually the first verse.
               let displayText = ayah.text;
               if (index === 0 && surah.number !== 1 && surah.number !== 9) {
                 if (displayText.startsWith(BISMILLAH)) {
@@ -116,11 +115,14 @@ export function SurahPage() {
                   initial={{ opacity: 0, x: -10 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, margin: "-100px" }}
-                  className="group py-12 px-6 md:px-10 border-b border-border/40 last:border-0 hover:bg-primary/[0.02] transition-colors rounded-3xl"
+                  className={`group py-12 px-6 md:px-10 border-b border-border/40 last:border-0 hover:bg-primary/[0.02] transition-all duration-300 rounded-3xl ${displayMode === 'arabic' ? 'text-center' : ''}`}
                 >
                   <div className="flex flex-col space-y-12">
-                    <div className="flex justify-end gap-8 items-start">
-                      <p className="ayah-text text-3xl md:text-5xl flex-1 leading-[1.8] md:leading-[2]" dir="rtl">
+                    <div className={`flex items-start gap-8 ${displayMode === 'arabic' ? 'flex-row-reverse justify-center' : 'justify-end'}`}>
+                      <p 
+                        className={`ayah-text text-3xl md:text-5xl flex-1 leading-[1.8] md:leading-[2.2] ${displayMode === 'arabic' ? 'text-center' : 'text-right'}`} 
+                        dir="rtl"
+                      >
                         {displayText}
                       </p>
                       <div className="flex flex-col items-center mt-2 shrink-0">
@@ -129,9 +131,20 @@ export function SurahPage() {
                         </div>
                       </div>
                     </div>
-                    <div className="text-muted-foreground leading-relaxed text-lg md:text-xl max-w-[95%] border-l-4 border-primary/30 pl-8 py-4 bg-muted/20 rounded-r-2xl italic font-serif">
-                      {ayah.translation}
-                    </div>
+                    <AnimatePresence>
+                      {displayMode === 'both' && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0, y: -10 }}
+                          animate={{ opacity: 1, height: 'auto', y: 0 }}
+                          exit={{ opacity: 0, height: 0, y: -10 }}
+                          className="overflow-hidden"
+                        >
+                          <div className="text-muted-foreground leading-relaxed text-lg md:text-xl max-w-[95%] border-l-4 border-primary/30 pl-8 py-4 bg-muted/20 rounded-r-2xl italic font-serif">
+                            {ayah.translation}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 </motion.div>
               );
