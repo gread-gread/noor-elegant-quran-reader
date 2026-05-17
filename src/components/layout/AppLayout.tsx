@@ -46,33 +46,35 @@ export function AppLayout({ children }: AppLayoutProps) {
   const isReaderPage = pathname.startsWith('/surah/');
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors duration-300">
-      <header 
+      <header
         className={cn(
-          "sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md transition-shadow",
-          isScrolled ? "shadow-sm" : "shadow-none"
+          "sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md transition-all duration-300",
+          isScrolled ? "py-1 shadow-md" : "py-3 shadow-none"
         )}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
-            <Link to="/" className="flex items-center gap-2 sm:gap-3 group shrink-0">
-              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">N</div>
-              <span className="text-xl sm:text-2xl font-bold text-primary font-display tracking-tight group-hover:opacity-80 transition-opacity">Noor</span>
-              <span className="hidden sm:inline text-muted-foreground text-xs font-medium tracking-wide">Reader</span>
+          <div className="flex items-center justify-between h-14 sm:h-20 gap-3">
+            <Link to="/" className="flex items-center gap-2.5 sm:gap-4 group shrink-0">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm sm:text-base shadow-sm group-hover:scale-105 transition-transform">N</div>
+              <div className="flex flex-col -space-y-1">
+                <span className="text-xl sm:text-2xl font-bold text-primary font-display tracking-tight leading-none">Noor</span>
+                <span className="hidden sm:inline text-muted-foreground text-[10px] uppercase font-bold tracking-widest opacity-60">Reader</span>
+              </div>
             </Link>
-            <div className="flex items-center gap-1.5 sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-5">
               {isReaderPage && (
-                <div className="flex items-center gap-1.5 sm:gap-4">
+                <div className="flex items-center gap-2 sm:gap-5">
                   <div className="flex flex-col items-end">
-                    <Label htmlFor="translation-select" className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold hidden lg:block mb-1">
+                    <Label htmlFor="translation-select" className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold hidden md:block mb-1 opacity-70">
                       Traduction
                     </Label>
                     <Select value={translationId} onValueChange={setTranslationId}>
-                      <SelectTrigger id="translation-select" className="w-[90px] sm:w-[160px] md:w-[180px] bg-secondary border-input text-[10px] sm:text-xs font-medium rounded-xl h-8 sm:h-9">
+                      <SelectTrigger id="translation-select" className="w-[105px] sm:w-[170px] md:w-[190px] bg-secondary/60 border-input text-[10px] sm:text-xs font-semibold rounded-xl h-8 sm:h-10 px-2 sm:px-3 focus:ring-primary/30">
                         <SelectValue placeholder="Traduction" />
                       </SelectTrigger>
-                      <SelectContent className="bg-popover border-border">
+                      <SelectContent className="bg-popover border-border max-h-[300px]">
                         {editions?.filter((e: any) => e.language === 'fr' || e.language === 'en').map((edition: any) => (
-                          <SelectItem key={edition.identifier} value={edition.identifier} className="text-xs">
+                          <SelectItem key={edition.identifier} value={edition.identifier} className="text-xs sm:text-sm">
                             {edition.name} ({edition.language.toUpperCase()})
                           </SelectItem>
                         ))}
@@ -87,38 +89,46 @@ export function AppLayout({ children }: AppLayoutProps) {
                           size="icon"
                           onClick={toggleDisplayMode}
                           className={cn(
-                            "h-8 w-8 sm:h-9 sm:w-9 rounded-xl transition-all",
-                            displayMode === 'arabic' ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'bg-secondary'
+                            "h-8 w-8 sm:h-10 sm:w-10 rounded-xl transition-all shadow-sm",
+                            displayMode === 'arabic' ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'bg-secondary hover:bg-secondary/80'
                           )}
                         >
-                          {displayMode === 'both' ? <Languages className="h-4 w-4" /> : <Type className="h-4 w-4" />}
+                          {displayMode === 'both' ? <Languages className="h-4 w-4 sm:h-5 sm:w-5" /> : <Type className="h-4 w-4 sm:h-5 sm:w-5" />}
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent>
-                        <p>{displayMode === 'both' ? 'Passer en mode Arabe uniquement' : 'Afficher texte et traduction'}</p>
+                        <p className="text-xs">{displayMode === 'both' ? 'Passer en mode Arabe uniquement' : 'Afficher texte et traduction'}</p>
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
                 </div>
               )}
-              <ThemeToggle className="static h-8 w-8 sm:h-9 sm:w-9" />
+              <div className="h-8 w-px bg-border mx-0.5 sm:mx-1" />
+              <ThemeToggle className="static h-8 w-8 sm:h-10 sm:w-10 bg-secondary/60 rounded-xl hover:bg-secondary/80 transition-all" />
             </div>
           </div>
         </div>
       </header>
-      <main className="flex-1">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 md:py-10 lg:py-12">
+      <main className="flex-1 overflow-x-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 md:py-12">
           {children}
         </div>
       </main>
-      <footer className="py-12 border-t border-border mt-auto bg-muted/10">
-        <div className="max-w-7xl mx-auto px-4 text-center space-y-4">
-          <div className="flex flex-col items-center gap-2">
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold">N</div>
-            <p className="text-primary font-display font-bold text-xl tracking-wide">Noor Reader</p>
+      <footer className="py-16 border-t border-border mt-auto bg-muted/5 relative overflow-hidden">
+        <div className="absolute inset-0 bg-primary/[0.02] pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-4 text-center space-y-6 relative z-10">
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-12 h-12 rounded-[1.25rem] bg-primary/10 flex items-center justify-center text-primary font-bold text-xl shadow-inner">N</div>
+            <div className="space-y-0.5">
+              <p className="text-primary font-display font-bold text-2xl tracking-tight">Noor Reader</p>
+              <div className="w-16 h-0.5 bg-primary/20 mx-auto rounded-full" />
+            </div>
           </div>
-          <p className="text-muted-foreground text-sm max-w-xs mx-auto">La Parole Divine, présentée avec élégance et sérénité pour une lecture immersive.</p>
-          <p className="text-muted-foreground/60 text-xs mt-4 italic">© {new Date().getFullYear()} — Tous droits réservés</p>
+          <p className="text-muted-foreground text-sm sm:text-base max-w-sm mx-auto leading-relaxed">La Parole Divine, présentée avec élégance et sérénité pour une lecture immersive et apaisante.</p>
+          <div className="pt-4 flex flex-col items-center gap-1 opacity-60">
+            <p className="text-muted-foreground text-[10px] sm:text-xs font-bold uppercase tracking-widest">© {new Date().getFullYear()} — Tous droits réservés</p>
+            <p className="text-muted-foreground/60 text-[9px] sm:text-[10px] italic">"Et rappelle, car le rappel profite aux croyants."</p>
+          </div>
         </div>
       </footer>
     </div>
