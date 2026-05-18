@@ -12,7 +12,7 @@ A modern full-stack Quran reader application powered by Cloudflare Workers. Feat
 - **Modern Stack**: TanStack Query for data fetching, dark mode, and animations.
 - **Production-Ready**: CORS, error handling, logging, and Cloudflare deployment.
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/gread-gread/noor-elegant-quran-reader)
 
 ## Tech Stack
 
@@ -94,7 +94,7 @@ Configuration in `wrangler.jsonc`:
 - Assets: SPA fallback
 - API routing: `/api/*` via Worker
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/gread-gread/noor-elegant-quran-reader)
 
 **Custom Domain**: Update `wrangler.jsonc` and run `wrangler deploy`.
 
